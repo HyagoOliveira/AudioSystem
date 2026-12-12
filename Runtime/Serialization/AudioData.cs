@@ -51,7 +51,7 @@ namespace ActionCode.AudioSystem
             GamepadVolume = Math.Clamp(GamepadVolume, MIN_VOLUME, MAX_VOLUME);
         }
 
-        public void Load(AudioMixer mixer)
+        public void Load(ref AudioMixer mixer)
         {
             mixer.SetVolume(nameof(BackgroundVolume), BackgroundVolume);
             mixer.SetVolume(nameof(SoundEffectsVolume), SoundEffectsVolume);
