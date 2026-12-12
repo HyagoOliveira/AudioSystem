@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 - AudioMixerExtension class
 - AudioData validation and mixer loading
 
+### Removed
+- Audio Groups and Settings
+
 ## [5.0.0] - 2026-03-20
 ### Changed
 - Rename package to Audio System
