@@ -1,5 +1,6 @@
 using System;
 using UnityEngine;
+using UnityEngine.Audio;
 
 namespace ActionCode.AudioSystem
 {
@@ -9,32 +10,20 @@ namespace ActionCode.AudioSystem
     [Serializable]
     public sealed class AudioData
     {
-        [Range(0, maxVolume)] public uint BackgroundVolume;
-        [Range(0, maxVolume)] public uint SoundEffectsVolume;
-        [Range(0, maxVolume)] public uint AmbientEffectsVolume;
-        [Range(0, maxVolume)] public uint VoiceEffectsVolume;
-        [Range(0, maxVolume)] public uint FootstepVolume;
-        [Range(0, maxVolume)] public uint GamepadVolume;
+        [Range(MIN_VOLUME, MAX_VOLUME)] public uint BackgroundVolume;
+        [Range(MIN_VOLUME, MAX_VOLUME)] public uint SoundEffectsVolume;
+        [Range(MIN_VOLUME, MAX_VOLUME)] public uint AmbientEffectsVolume;
+        [Range(MIN_VOLUME, MAX_VOLUME)] public uint VoiceEffectsVolume;
+        [Range(MIN_VOLUME, MAX_VOLUME)] public uint FootstepVolume;
+        [Range(MIN_VOLUME, MAX_VOLUME)] public uint GamepadVolume;
 
-        private const uint maxVolume = 100;
+        public const uint MIN_VOLUME = (uint)AudioMixerExtension.MIN_LINEAR_VALUE;
+        public const uint MAX_VOLUME = (uint)AudioMixerExtension.MAX_LINEAR_VALUE;
 
-        /// <summary>
-        /// Creates an Audio Data using the given volume for all.
-        /// </summary>
-        /// <param name="volume">The volume amount.</param>
-        public AudioData(uint volume = maxVolume) :
+        public AudioData(uint volume = MAX_VOLUME) :
             this(volume, volume, volume, volume, volume, volume)
         { }
 
-        /// <summary>
-        /// Creates an Audio Data using the given volumes.
-        /// </summary>
-        /// <param name="backgroundVolume">The background volume amount.</param>
-        /// <param name="soundEffectsVolume">The sound effects volume amount.</param>
-        /// <param name="ambientEffectsVolume">The ambient effects volume amount.</param>
-        /// <param name="voiceEffectsVolume">The voice effects volume amount.</param>
-        /// <param name="footstepVolume">The Footstep volume amount.</param>
-        /// <param name="gamepadVolume">The Gamepad volume amount.</param>
         public AudioData(
             uint backgroundVolume,
             uint soundEffectsVolume,
@@ -50,6 +39,26 @@ namespace ActionCode.AudioSystem
             VoiceEffectsVolume = voiceEffectsVolume;
             FootstepVolume = footstepVolume;
             GamepadVolume = gamepadVolume;
+        }
+
+        public void Validate()
+        {
+            BackgroundVolume = Math.Clamp(BackgroundVolume, MIN_VOLUME, MAX_VOLUME);
+            SoundEffectsVolume = Math.Clamp(SoundEffectsVolume, MIN_VOLUME, MAX_VOLUME);
+            AmbientEffectsVolume = Math.Clamp(AmbientEffectsVolume, MIN_VOLUME, MAX_VOLUME);
+            VoiceEffectsVolume = Math.Clamp(VoiceEffectsVolume, MIN_VOLUME, MAX_VOLUME);
+            FootstepVolume = Math.Clamp(FootstepVolume, MIN_VOLUME, MAX_VOLUME);
+            GamepadVolume = Math.Clamp(GamepadVolume, MIN_VOLUME, MAX_VOLUME);
+        }
+
+        public void Load(AudioMixer mixer)
+        {
+            mixer.SetVolume(nameof(BackgroundVolume), BackgroundVolume);
+            mixer.SetVolume(nameof(SoundEffectsVolume), SoundEffectsVolume);
+            mixer.SetVolume(nameof(AmbientEffectsVolume), AmbientEffectsVolume);
+            mixer.SetVolume(nameof(VoiceEffectsVolume), VoiceEffectsVolume);
+            mixer.SetVolume(nameof(FootstepVolume), FootstepVolume);
+            mixer.SetVolume(nameof(GamepadVolume), GamepadVolume);
         }
     }
 }
