@@ -5,44 +5,47 @@ namespace ActionCode.AudioSystem
 {
     public static class AudioMixerExtension
     {
-        public const float MAX_VOLUME_DB = 20F;
-        public const float MIN_VOLUME_DB = -80F;
-        public const float MIN_LINEAR_VALUE = 0F;
-        public const float MAX_LINEAR_VALUE = 100F;
-        public const float LINEAR_SCALE_FACTOR = 100F;
+        private const float MAX_DB_VOLUME = 20F;
+        private const float MIN_DB_VOLUME = -80F;
+        private const float MIN_LINEAR_VALUE = 0F;
+        private const float MAX_LINEAR_VALUE = 1F;
 
         /// <summary>
-        /// Sets the volume of the given audio mixer parameter.
+        /// Sets the volume of the given audio mixer parameter converting the linear value (0F -> 1F) to decibels.
         /// </summary>
         /// <param name="mixer">The audio mixer.</param>
         /// <param name="name">The name of the exposed audio mixer parameter.</param>
-        /// <param name="value">The volume level in linear scale (0F -> 100F).</param>
-        public static void SetVolume(this AudioMixer mixer, string name, float value)
+        /// <param name="linearValue">The volume in linear scale (0F -> 1F).</param>
+        public static void SetVolume(this AudioMixer mixer, string name, float linearValue)
         {
-            var clampedValue = Mathf.Clamp(value, MIN_LINEAR_VALUE, MAX_LINEAR_VALUE);
-            mixer.SetFloat(name, LinearToDecibel(clampedValue));
+            linearValue = Mathf.Clamp(linearValue, MIN_LINEAR_VALUE, MAX_LINEAR_VALUE);
+            mixer.SetFloat(name, LinearToDecibel(linearValue));
         }
 
         /// <summary>
-        /// Gets the mixer parameter volume in linear scale (0F -> 100F).
+        /// Gets the mixer parameter volume in linear scale (0F -> 1F).
         /// </summary>
         /// <param name="mixer">The audio mixer.</param>
         /// <param name="name">The name of the exposed audio mixer parameter..</param>
-        /// <returns>The linear volume in 0F -> 100F range.</returns>
+        /// <returns>The linear volume in 0F -> 1F range.</returns>
         public static float GetVolume(this AudioMixer mixer, string name) => mixer.GetFloat(name, out float volume) ?
             DecibelToLinear(volume) :
             MIN_LINEAR_VALUE;
 
-        private static float DecibelToLinear(float decibel) =>
-            Mathf.Pow(10F, decibel / MAX_VOLUME_DB) * LINEAR_SCALE_FACTOR;
-
-        private static float LinearToDecibel(float linear)
+        private static float DecibelToLinear(float decibel)
         {
-            var normalized = linear / LINEAR_SCALE_FACTOR;
-            var hasVolume = normalized > 0F;
-            return hasVolume ?
-                Mathf.Clamp(Mathf.Log10(normalized) * MAX_VOLUME_DB, MIN_VOLUME_DB, MAX_VOLUME_DB) :
-                MIN_VOLUME_DB;
+            if (decibel <= MIN_DB_VOLUME) return MIN_LINEAR_VALUE;
+            var linearValue = Mathf.Pow(10F, decibel / MAX_DB_VOLUME);
+            return Mathf.Clamp(linearValue, MIN_LINEAR_VALUE, MAX_LINEAR_VALUE);
+        }
+
+        private static float LinearToDecibel(float linearValue)
+        {
+            var hasNoVolume = linearValue <= MIN_LINEAR_VALUE;
+            if (hasNoVolume) return MIN_DB_VOLUME;
+
+            var decibels = Mathf.Log10(linearValue) * MAX_DB_VOLUME;
+            return Mathf.Clamp(decibels, MIN_DB_VOLUME, MAX_DB_VOLUME);
         }
     }
 }
