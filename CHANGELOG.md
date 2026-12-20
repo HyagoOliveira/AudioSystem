@@ -5,6 +5,8 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/en/1.0.0/)
 and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+
+## [6.0.0] - 2026-12-20
 ### Added
 - AudioMixerExtension class
 - AudioData validation and mixer loading
@@ -92,7 +94,8 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 - Add initial files
 - Initial commit
 
-[Unreleased]: https://github.com/HyagoOliveira/AudioSystem/compare/5.0.0...main
+[Unreleased]: https://github.com/HyagoOliveira/AudioSystem/compare/6.0.0...main
+[6.0.0]: https://github.com/HyagoOliveira/AudioSystem/tree/6.0.0/
 [5.0.0]: https://github.com/HyagoOliveira/AudioSystem/tree/5.0.0/
 [4.3.0]: https://github.com/HyagoOliveira/AudioSystem/tree/4.3.0/
 [4.2.0]: https://github.com/HyagoOliveira/AudioSystem/tree/4.2.0/
